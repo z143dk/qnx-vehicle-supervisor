@@ -1,6 +1,8 @@
 # Compiled binaries
 supervisor
 supervisor_qnx
+supervisor-qnx
+supervisor-qnx-aarch64
 *.o
 
 # Runtime anomaly logs (DEMO_OUTPUT.txt is tracked intentionally)

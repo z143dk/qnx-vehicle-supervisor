@@ -1,0 +1,80 @@
+=== QNX SDP 8.0 Cross-Compilation Build Log ===
+Date (Local): 2026-12-12 18:19:08 -05:00
+Date (UTC)  : 2026-12-12T23:19:08Z
+Host OS     : Windows (x86_64)
+QNX SDP     : QNX Software Development Platform 8.0 (C:\Users\z143d\qnx800)
+Repository  : C:\Users\z143d\Projects\qnx-vehicle-supervisor
+Source File : supervisor.c (unmodified)
+
+--------------------------------------------------------------------------------
+1. Environment Setup
+--------------------------------------------------------------------------------
+Command:
+  call C:\Users\z143d\qnx800\qnxsdp-env.bat
+
+Key environment variables set by qnxsdp-env.bat:
+  QNX_BASE=C:/Users/z143d/qnx800
+  QNX_TARGET=C:/Users/z143d/qnx800/target/qnx
+  QNX_HOST=C:/Users/z143d/qnx800/host/win64/x86_64
+  QNX_CONFIGURATION=C:\Users\z143d/.qnx
+  QNX_CONFIGURATION_EXCLUSIVE=C:\Users\z143d/.qnx
+
+--------------------------------------------------------------------------------
+2. Toolchain Version & Targets (qcc -V)
+--------------------------------------------------------------------------------
+Command:
+  qcc -V
+
+Output:
+cc: targets available in C:/Users/z143d/qnx800/host/win64/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntox86_64_gpp
+
+Exit Code: 0
+
+--------------------------------------------------------------------------------
+3. Build #1 — QNX 8.0 x86_64 (gcc_ntox86_64)
+--------------------------------------------------------------------------------
+Command:
+  qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -o supervisor-qnx supervisor.c
+
+Output:
+  (none — 0 warnings, 0 errors)
+
+Exit Code: 0
+
+--------------------------------------------------------------------------------
+4. Build #2 — QNX 8.0 AArch64 (gcc_ntoaarch64le)
+--------------------------------------------------------------------------------
+Command:
+  qcc -Vgcc_ntoaarch64le -std=c11 -O2 -Wall -Wextra -o supervisor-qnx-aarch64 supervisor.c
+
+Output:
+  (none — 0 warnings, 0 errors)
+
+Exit Code: 0
+
+--------------------------------------------------------------------------------
+5. Output Binary Verification
+--------------------------------------------------------------------------------
+File: supervisor-qnx
+  Size      : 22600 bytes
+  ELF Header: 7F 45 4C 46 | Class=2 (ELF64) | Data=1 (LSB) | Type=3 (ET_DYN/PIE) | Machine=62 (EM_X86_64)
+  SHA-256   : B92F0EB4BD73D2DAF2F4423D05C94C73FC32AF8E14B5D0DD99178DE298D9B824
+
+File: supervisor-qnx-aarch64
+  Size      : 22936 bytes
+  ELF Header: 7F 45 4C 46 | Class=2 (ELF64) | Data=1 (LSB) | Type=3 (ET_DYN/PIE) | Machine=183 (EM_AARCH64)
+  SHA-256   : 3529CBA567A03C1F7D5EA0D427B55471129F8017E0C00E62C7B43B736CB204EF
+
+--------------------------------------------------------------------------------
+6. Notes
+--------------------------------------------------------------------------------
+- Both QNX Neutrino 8.0 cross-compilation targets (x86_64 and aarch64le) built
+  cleanly on the first attempt with zero warnings and zero edits to supervisor.c.
+- Telemetry remains simulated in-process (sim_next_sample() + CLI fault injection).
+- Next step: run supervisor-qnx inside a QNX 8.0 QEMU target VM and capture live output.

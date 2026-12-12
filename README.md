@@ -116,7 +116,21 @@ Press `Ctrl+C` (`SIGINT`) for a clean shutdown and summary.
 
 ### 5. Cross-Compile for QNX Neutrino RTOS 8.0 (`qcc`)
 
-On a host with **QNX Software Development Platform (SDP) 8.0** installed:
+Verified on **2026-12-12** on a Windows x86_64 host with **QNX Software Development Platform (SDP) 8.0** (`qcc` 12.2.0) — both `x86_64` and `aarch64le` targets compiled cleanly with 0 warnings and 0 errors (full log in [`QNX_BUILD_LOG.txt`](QNX_BUILD_LOG.txt)).
+
+**On Windows (CMD) with QNX SDP 8.0:**
+
+```bat
+call C:\Users\z143d\qnx800\qnxsdp-env.bat
+
+:: For x86_64 QNX 8.0 target (e.g., QEMU / VMware / x86_64 target):
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -o supervisor-qnx supervisor.c
+
+:: For ARM64 QNX 8.0 target (e.g., Raspberry Pi 4):
+qcc -Vgcc_ntoaarch64le -std=c11 -O2 -Wall -Wextra -o supervisor-qnx-aarch64 supervisor.c
+```
+
+**On Linux/macOS with QNX SDP 8.0:**
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
@@ -129,10 +143,10 @@ make qcc-aarch64
 # (equivalent to: make qcc QCC_TARGET=gcc_ntoaarch64le)
 ```
 
-Then copy `supervisor_qnx` to the QNX 8.0 target (e.g., via `scp`) and run:
+Then copy `supervisor-qnx` (or `supervisor_qnx`) to the QNX 8.0 target (e.g., via `scp`) and run:
 
 ```bash
-./supervisor_qnx --samples 10 --interval-ms 250 --inject-at 4 --log /tmp/anomalies.log
+./supervisor-qnx --samples 10 --interval-ms 250 --inject-at 4 --log /tmp/anomalies.log
 ```
 
 ### CLI Options Reference
@@ -162,7 +176,8 @@ Then copy `supervisor_qnx` to the QNX 8.0 target (e.g., via `scp`) and run:
 | **Timestamped anomaly file logging** | **Real** | Appends UTC ISO-8601 + monotonic ms records to disk with immediate `fflush()`. |
 | **Live console dashboard** | **Real** | Renders real-time status table, active DTCs, health banner, and recent anomaly ring buffer (ANSI redraw or `--no-ansi`). |
 | **Vehicle telemetry stream (speed, coolant, battery, DTCs)** | **Simulated** | Generated in-process by a deterministic PRNG driving profile (`sim_next_sample()`) plus CLI fault injection (`--inject-at` / `--inject`). No live CAN/OBD-II hardware is attached. |
-| **QNX 8.0 `qcc` binary verification** | **Not yet executed on QNX host** | The `Makefile` provides standard QNX SDP 8.0 `qcc` targets (`gcc_ntox86_64`, `gcc_ntoaarch64le`), and the code avoids Linux/GNU-only APIs, but this Linux build environment does not have QNX SDP 8.0 installed. See [`agent/STATUS.md`](agent/STATUS.md). |
+| **QNX 8.0 `qcc` binary verification** | **Verified (2026-12-12)** | Cross-compiled cleanly on Windows host with **QNX SDP 8.0** (`qcc` 12.2.0) for both `gcc_ntox86_64` (`supervisor-qnx`, 22,600 bytes, ELF64 x86_64) and `gcc_ntoaarch64le` (`supervisor-qnx-aarch64`, 22,936 bytes, ELF64 AArch64) with 0 warnings and 0 errors. See [`QNX_BUILD_LOG.txt`](QNX_BUILD_LOG.txt). |
+| **QNX 8.0 target runtime (QEMU / RPi4)** | **Next step (not yet executed)** | Real QNX 8.0 binaries are built; running `supervisor-qnx` inside a QNX 8.0 QEMU target VM is the next verification step. See [`agent/STATUS.md`](agent/STATUS.md). |
 
 ---
 
@@ -174,6 +189,7 @@ Then copy `supervisor_qnx` to the QNX 8.0 target (e.g., via `scp`) and run:
 ├── Makefile          # Build targets: gcc, qcc, qcc-aarch64, test, demo, clean
 ├── demo.sh           # Reproducible out-of-range anomaly injection demo script
 ├── DEMO_OUTPUT.txt   # Captured output of ./demo.sh (dashboard + anomaly log line)
+├── QNX_BUILD_LOG.txt # Captured QNX SDP 8.0 qcc build log (x86_64 + aarch64le)
 ├── README.md         # Project overview, architecture, and exact build/run docs
 ├── LICENSE           # MIT License
 └── agent/
