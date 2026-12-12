@@ -1,0 +1,112 @@
+=== QNX 8.0 Vehicle-Health Supervisor Demo ===
+Command: ./supervisor --samples 5 --interval-ms 200 --seed 42 --inject-at 3 --inject 172.5,121.4,10.6,0x03 --log demo_anomalies.log --no-ansi
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : Linux POSIX Host (gcc/clang)        UTC   : 2026-12-12T19:04:15.352Z
+ Cycle    : #1      (period=200ms, mono=0ms)  Source: SIM_GEN
+ Counters : anomalies=0  deadline_overruns=0  log=demo_anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      47.3 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       85.5 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.89 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 0 of 0):
+   (none)
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : Linux POSIX Host (gcc/clang)        UTC   : 2026-12-12T19:04:15.552Z
+ Cycle    : #2      (period=200ms, mono=200ms)  Source: SIM_GEN
+ Counters : anomalies=0  deadline_overruns=0  log=demo_anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      54.1 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       87.4 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.91 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 0 of 0):
+   (none)
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : Linux POSIX Host (gcc/clang)        UTC   : 2026-12-12T19:04:15.752Z
+ Cycle    : #3      (period=200ms, mono=400ms)  Source: SIM_INJECTED
+ Counters : anomalies=1  deadline_overruns=0  log=demo_anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |     172.5 km/h |   0.0 .. 130.0 km/h      | [CRIT]
+ Coolant Temp         |      121.4 C   | -40.0 .. 105.0 C         | [CRIT]
+ Battery Voltage      |      10.60 V   | 11.80 .. 14.80 V         | [CRIT]
+ Fault Code Mask      | 0x0003         | 0x0000 (NONE)            | [CRIT]
+--------------------------------------------------------------------------------
+ Active DTCs : P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW)
+ Health      : [ CRITICAL ANOMALY ] ALERT -> OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 1 of 1):
+   * 2026-12-12T19:04:15.752Z | mono_ms=400 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : Linux POSIX Host (gcc/clang)        UTC   : 2026-12-12T19:04:15.952Z
+ Cycle    : #4      (period=200ms, mono=600ms)  Source: SIM_GEN
+ Counters : anomalies=1  deadline_overruns=0  log=demo_anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      58.9 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       89.0 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.95 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 1 of 1):
+   * 2026-12-12T19:04:15.752Z | mono_ms=400 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : Linux POSIX Host (gcc/clang)        UTC   : 2026-12-12T19:04:16.152Z
+ Cycle    : #5      (period=200ms, mono=800ms)  Source: SIM_GEN
+ Counters : anomalies=1  deadline_overruns=0  log=demo_anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      64.4 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       90.1 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.91 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 1 of 1):
+   * 2026-12-12T19:04:15.752Z | mono_ms=400 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+================================================================================
+
+Supervisor stopped cleanly after 5 cycles (anomalies=1, deadline_overruns=0, log=demo_anomalies.log).
+
+=== Contents of demo_anomalies.log ===
+2026-12-12T19:04:15.752Z | mono_ms=400 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT

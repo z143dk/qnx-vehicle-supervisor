@@ -1,0 +1,8 @@
+# Compiled binaries
+supervisor
+supervisor_qnx
+*.o
+
+# Runtime anomaly logs (DEMO_OUTPUT.txt is tracked intentionally)
+anomalies.log
+demo_anomalies.log
