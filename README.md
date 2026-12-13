@@ -143,11 +143,14 @@ make qcc-aarch64
 # (equivalent to: make qcc QCC_TARGET=gcc_ntoaarch64le)
 ```
 
-Then copy `supervisor-qnx` (or `supervisor_qnx`) to the QNX 8.0 target (e.g., via `scp`) and run:
+Then copy `supervisor-qnx` (or embed it in a QNX 8.0 x86_64 IFS via `mkifs`, as done for QEMU verification) to the QNX 8.0 target and run:
 
 ```bash
-./supervisor-qnx --samples 10 --interval-ms 250 --inject-at 4 --log /tmp/anomalies.log
+./supervisor-qnx --self-test
+./supervisor-qnx --samples 5 --interval-ms 200 --inject-at 3 --log /tmp/anomalies.log --no-ansi
 ```
+
+Verified live inside a **QNX Neutrino RTOS 8.0.0 x86_64 QEMU guest** on **2026-12-13** using the prebuilt Dec 12 `supervisor-qnx` binary — `--self-test` passed (`QNX Neutrino RTOS (qcc)`), 5 supervision cycles ran at 200 ms with `0` deadline overruns, cycle #3 flagged `[ CRITICAL ANOMALY ]` (`P0217`, `P0562`), and the anomaly record was flushed to `/tmp/anomalies.log`. Full verbatim guest serial output, `mkifs` buildfile, and exact QEMU command are captured in [`QNX_QEMU_RUN_LOG.txt`](QNX_QEMU_RUN_LOG.txt).
 
 ### CLI Options Reference
 
@@ -177,7 +180,7 @@ Then copy `supervisor-qnx` (or `supervisor_qnx`) to the QNX 8.0 target (e.g., vi
 | **Live console dashboard** | **Real** | Renders real-time status table, active DTCs, health banner, and recent anomaly ring buffer (ANSI redraw or `--no-ansi`). |
 | **Vehicle telemetry stream (speed, coolant, battery, DTCs)** | **Simulated** | Generated in-process by a deterministic PRNG driving profile (`sim_next_sample()`) plus CLI fault injection (`--inject-at` / `--inject`). No live CAN/OBD-II hardware is attached. |
 | **QNX 8.0 `qcc` binary verification** | **Verified (2026-12-12)** | Cross-compiled cleanly on Windows host with **QNX SDP 8.0** (`qcc` 12.2.0) for both `gcc_ntox86_64` (`supervisor-qnx`, 22,600 bytes, ELF64 x86_64) and `gcc_ntoaarch64le` (`supervisor-qnx-aarch64`, 22,936 bytes, ELF64 AArch64) with 0 warnings and 0 errors. See [`QNX_BUILD_LOG.txt`](QNX_BUILD_LOG.txt). |
-| **QNX 8.0 target runtime (QEMU / RPi4)** | **Next step (not yet executed)** | Real QNX 8.0 binaries are built; running `supervisor-qnx` inside a QNX 8.0 QEMU target VM is the next verification step. See [`agent/STATUS.md`](agent/STATUS.md). |
+| **QNX 8.0 target runtime (QEMU x86_64)** | **Verified (2026-12-13)** | Booted real **QNX Neutrino RTOS 8.0.0 x86_64** (`uname -a`: `QNX localhost 8.0.0 ... x86pc x86_64`) under QEMU 6.2.0 using a `mkifs` multiboot IFS built from QNX SDP 8.0 embedding the unmodified Dec 12 `supervisor-qnx` binary (22,600 bytes). Verified `--self-test` PASS (`QNX Neutrino RTOS (qcc)`), 5 periodic cycles at 200 ms with `0` deadline overruns, cycle #3 critical fault detection (`P0217`, `P0562`), and `/tmp/anomalies.log` write/readback. Verbatim guest log in [`QNX_QEMU_RUN_LOG.txt`](QNX_QEMU_RUN_LOG.txt). (ARM64 binary is cross-compiled and verified by ELF/SHA-256; not yet run on physical Raspberry Pi 4 hardware.) |
 
 ---
 
@@ -189,7 +192,8 @@ Then copy `supervisor-qnx` (or `supervisor_qnx`) to the QNX 8.0 target (e.g., vi
 ├── Makefile          # Build targets: gcc, qcc, qcc-aarch64, test, demo, clean
 ├── demo.sh           # Reproducible out-of-range anomaly injection demo script
 ├── DEMO_OUTPUT.txt   # Captured output of ./demo.sh (dashboard + anomaly log line)
-├── QNX_BUILD_LOG.txt # Captured QNX SDP 8.0 qcc build log (x86_64 + aarch64le)
+├── QNX_BUILD_LOG.txt    # Captured QNX SDP 8.0 qcc build log (x86_64 + aarch64le)
+├── QNX_QEMU_RUN_LOG.txt # Captured verbatim QNX 8.0.0 QEMU x86_64 guest run log
 ├── README.md         # Project overview, architecture, and exact build/run docs
 ├── LICENSE           # MIT License
 └── agent/

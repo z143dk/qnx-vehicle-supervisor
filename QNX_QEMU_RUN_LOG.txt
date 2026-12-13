@@ -1,0 +1,308 @@
+=== QNX Neutrino RTOS 8.0 QEMU x86_64 Execution Log ===
+Date (Local): 2026-12-13 13:24:17 -05:00
+Date (UTC)  : 2026-12-13T18:24:17Z
+Host OS     : Windows x86_64 (with WSL2 Ubuntu 22.04 x86_64 running QEMU)
+QEMU Version: QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)
+QNX SDP     : QNX Software Development Platform 8.0 (C:\Users\z143d\qnx800)
+Repository  : C:\Users\z143d\Projects\qnx-vehicle-supervisor
+Binary Run  : supervisor-qnx (prebuilt 2026-12-12, unmodified)
+
+--------------------------------------------------------------------------------
+1. Prebuilt QNX 8.0 Binary Verification (Matches QNX_BUILD_LOG.txt)
+--------------------------------------------------------------------------------
+Command:
+  Get-FileHash -Algorithm SHA256 C:\Users\z143d\Projects\qnx-vehicle-supervisor\supervisor-qnx
+
+Output:
+  Size   : 22600 bytes
+  SHA-256: B92F0EB4BD73D2DAF2F4423D05C94C73FC32AF8E14B5D0DD99178DE298D9B824
+  ELF    : ELF64 x86_64 PIE (interpreter: /usr/lib/ldqnx-64.so.2, NEEDED: libc.so.6, libgcc_s.so.1)
+
+--------------------------------------------------------------------------------
+2. QEMU Version Verification
+--------------------------------------------------------------------------------
+Command:
+  wsl -d Ubuntu -- qemu-system-x86_64 --version
+
+Output:
+  QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)
+  Copyright (c) 2003-2021 Fabrice Bellard and the QEMU Project developers
+
+Exit Code: 0
+
+--------------------------------------------------------------------------------
+3. QNX 8.0 x86_64 Multiboot IFS Build (mkifs from QNX SDP 8.0)
+--------------------------------------------------------------------------------
+Command:
+  cmd /c "call C:\Users\z143d\qnx800\qnxsdp-env.bat && mkifs -v qnx8-qemu.build qnx8-qemu.ifs"
+
+Output Summary:
+  Bootloader : C:/Users/z143d/qnx800/target/qnx/x86_64/boot/sys/multiboot.boot
+  Startup    : startup-x86 -D8250..115200 -zz
+  Kernel     : procnto-smp-instr (QNX Neutrino RTOS 8.0.0 x86_64)
+  Embedded   : [+raw perms=0755] proc/boot/supervisor-qnx (22600 bytes, unmodified Dec 12 binary)
+  IFS Output : qnx8-qemu.ifs (3,742,776 bytes)
+  IFS SHA-256: 1FF61B4ED1006BC318B9C9CB38C6FDBBD818A857E7F5FA9E7B5A65AAE88655C2
+
+Exit Code: 0
+
+IFS Buildfile (qnx8-qemu.build):
+--- BEGIN qnx8-qemu.build ---
+# QNX Neutrino RTOS 8.0 x86_64 Multiboot IFS buildfile for QEMU verification
+# Embeds the prebuilt Dec 12 supervisor-qnx binary unmodified (+raw, SHA-256 B92F0EB4...)
+
+[search=${QNX_TARGET}/x86_64/boot/sys;${QNX_TARGET}/x86_64;${QNX_TARGET}/x86_64/bin;${QNX_TARGET}/x86_64/sbin;${QNX_TARGET}/x86_64/usr/bin;${QNX_TARGET}/x86_64/lib;${QNX_TARGET}/x86_64/usr/lib;${QNX_TARGET}/x86_64/lib/dll]
+
+[image=20m]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D8250..115200 -zz
+    PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll
+    [+keeplinked uid=0 gid=0 perms=0700] LDQNX=/proc/boot/ldqnx-64.so.2 procnto-smp-instr
+}
+
+[+script] startup-script = {
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    procmgr_symlink /proc/boot/ksh /bin/sh
+    procmgr_symlink /proc/boot/ksh /bin/ksh
+    procmgr_symlink /dev/shmem /tmp
+
+    rtc hw
+    slogger2
+    waitfor /dev/slog 5
+
+    devc-ser8250 -e
+    waitfor /dev/ser1 5
+    reopen /dev/ser1
+
+    display_msg "=== QNX 8.0 QEMU GUEST BOOTED ==="
+    /proc/boot/ksh /proc/boot/run-supervisor.sh
+    display_msg "=== QNX 8.0 QEMU RUN COMPLETE ==="
+    shutdown -S reboot
+}
+
+[uid=0 gid=0 dperms=0555 perms=0555]
+
+# Dynamic linker and shared libraries
+usr/lib/ldqnx-64.so.2
+[type=link] /usr/lib/ldqnx-64.so.2=/proc/boot/ldqnx-64.so.2
+lib/libc.so.6
+[type=link] libc.so=libc.so.6
+lib/libgcc_s.so.1
+lib/libm.so.3
+lib/libsecpol.so.1
+lib/libslog2.so.1
+lib/libfsnotify.so.1
+usr/lib/libz.so.2
+
+# Core utilities and drivers
+bin/slogger2
+sbin/devc-ser8250
+sbin/rtc
+sbin/shutdown
+bin/ksh
+bin/on
+[type=link] waitfor=on
+bin/pidin
+toybox=usr/bin/toybox
+[type=link] uname=toybox
+[type=link] cat=toybox
+[type=link] ls=toybox
+[type=link] echo=toybox
+[type=link] sleep=toybox
+[type=link] date=toybox
+[type=link] id=toybox
+
+# Prebuilt QNX 8.0 x86_64 vehicle-health supervisor binary (built Dec 12, embedded raw/unmodified)
+[+raw perms=0755] supervisor-qnx=C:/Users/z143d/Projects/qnx-vehicle-supervisor/supervisor-qnx
+
+# Guest verification script
+[perms=0755] run-supervisor.sh = {
+#!/bin/sh
+echo "=== Guest System Identification ==="
+echo "$ uname -a"
+uname -a
+echo "$ pidin info"
+pidin info
+echo "$ ls -l /proc/boot/supervisor-qnx"
+ls -l /proc/boot/supervisor-qnx
+echo ""
+echo "=== Test 1: Built-in Self-Test ==="
+echo "$ /proc/boot/supervisor-qnx --self-test"
+/proc/boot/supervisor-qnx --self-test
+echo "EXIT_CODE=$?"
+echo ""
+echo "=== Test 2: 5-Cycle Supervision Demo with Fault Injection at Cycle #3 ==="
+echo "$ /proc/boot/supervisor-qnx --samples 5 --interval-ms 200 --inject-at 3 --log /tmp/anomalies.log --no-ansi"
+/proc/boot/supervisor-qnx --samples 5 --interval-ms 200 --inject-at 3 --log /tmp/anomalies.log --no-ansi
+echo "EXIT_CODE=$?"
+echo ""
+echo "=== Test 3: Persisted Anomaly Log (/tmp/anomalies.log) ==="
+echo "$ cat /tmp/anomalies.log"
+cat /tmp/anomalies.log
+echo "EXIT_CODE=$?"
+}
+--- END qnx8-qemu.build ---
+
+--------------------------------------------------------------------------------
+4. QEMU Boot Command
+--------------------------------------------------------------------------------
+Command:
+  wsl -d Ubuntu -- bash -lc "timeout 30 qemu-system-x86_64 -smp 2 -cpu max -m 512M -display none -monitor none -no-reboot -serial stdio -kernel /mnt/c/Users/z143d/.gemini/antigravity/brain/b828958b-3969-4ba2-9637-3a3535e267a1/scratch/qnx8-qemu.ifs"
+
+QEMU Exit Code: 0 (guest booted QNX 8.0.0, executed all checks, and triggered clean reboot caught by -no-reboot)
+
+--------------------------------------------------------------------------------
+5. Verbatim QNX 8.0 QEMU Guest Serial Output
+--------------------------------------------------------------------------------
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+ === QNX 8.0 QEMU GUEST BOOTED ===
+=== Guest System Identification ===
+$ uname -a
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+$ pidin info
+CPU:X86_64 Release:8.0.0  FreeMem:497MB/511MB BootTime:Dec 13 18:24:16 GMT 2026
+Processes: 5, Threads: 23
+Processor1: 394802 AMD ?86 F15M107S1 1996MHz FPU 
+Processor2: 394802 AMD ?86 F15M107S1 1996MHz FPU 
+$ ls -l /proc/boot/supervisor-qnx
+-rwxr-xr-x  1 0 0 22600 2026-12-12 23:17 /proc/boot/supervisor-qnx
+
+=== Test 1: Built-in Self-Test ===
+$ /proc/boot/supervisor-qnx --self-test
+SELF-TEST PASS: all 4 threshold/DTC/logging checks succeeded (QNX Neutrino RTOS (qcc)).
+EXIT_CODE=0
+
+=== Test 2: 5-Cycle Supervision Demo with Fault Injection at Cycle #3 ===
+$ /proc/boot/supervisor-qnx --samples 5 --interval-ms 200 --inject-at 3 --log /tmp/anomalies.log --no-ansi
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : QNX Neutrino RTOS (qcc)             UTC   : 2026-12-13T18:24:16.308Z
+ Cycle    : #1      (period=200ms, mono=0ms)  Source: SIM_GEN
+ Counters : anomalies=0  deadline_overruns=0  log=/tmp/anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      47.3 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       85.5 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.89 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 0 of 0):
+   (none)
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : QNX Neutrino RTOS (qcc)             UTC   : 2026-12-13T18:24:16.509Z
+ Cycle    : #2      (period=200ms, mono=201ms)  Source: SIM_GEN
+ Counters : anomalies=0  deadline_overruns=0  log=/tmp/anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      54.1 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       87.4 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.91 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 0 of 0):
+   (none)
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : QNX Neutrino RTOS (qcc)             UTC   : 2026-12-13T18:24:16.709Z
+ Cycle    : #3      (period=200ms, mono=401ms)  Source: SIM_INJECTED
+ Counters : anomalies=1  deadline_overruns=0  log=/tmp/anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |     172.5 km/h |   0.0 .. 130.0 km/h      | [CRIT]
+ Coolant Temp         |      121.4 C   | -40.0 .. 105.0 C         | [CRIT]
+ Battery Voltage      |      10.60 V   | 11.80 .. 14.80 V         | [CRIT]
+ Fault Code Mask      | 0x0003         | 0x0000 (NONE)            | [CRIT]
+--------------------------------------------------------------------------------
+ Active DTCs : P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW)
+ Health      : [ CRITICAL ANOMALY ] ALERT -> OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 1 of 1):
+   * 2026-12-13T18:24:16.709Z | mono_ms=401 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : QNX Neutrino RTOS (qcc)             UTC   : 2026-12-13T18:24:16.909Z
+ Cycle    : #4      (period=200ms, mono=601ms)  Source: SIM_GEN
+ Counters : anomalies=1  deadline_overruns=0  log=/tmp/anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      58.9 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       89.0 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.95 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 1 of 1):
+   * 2026-12-13T18:24:16.709Z | mono_ms=401 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+================================================================================
+
+================================================================================
+ QNX 8.0 VEHICLE-HEALTH SUPERVISOR  [SIMULATED TELEMETRY]
+================================================================================
+ Target   : QNX Neutrino RTOS (qcc)             UTC   : 2026-12-13T18:24:17.108Z
+ Cycle    : #5      (period=200ms, mono=801ms)  Source: SIM_GEN
+ Counters : anomalies=1  deadline_overruns=0  log=/tmp/anomalies.log
+--------------------------------------------------------------------------------
+ TELEMETRY SIGNAL     | CURRENT        | NOMINAL RANGE            | STATUS  
+----------------------+----------------+--------------------------+-------------
+ Vehicle Speed        |      64.4 km/h |   0.0 .. 130.0 km/h      | [OK  ]
+ Coolant Temp         |       90.1 C   | -40.0 .. 105.0 C         | [OK  ]
+ Battery Voltage      |      13.91 V   | 11.80 .. 14.80 V         | [OK  ]
+ Fault Code Mask      | 0x0000         | 0x0000 (NONE)            | [OK  ]
+--------------------------------------------------------------------------------
+ Active DTCs : NONE
+ Health      : [ NOMINAL ] All supervised channels within thresholds.
+--------------------------------------------------------------------------------
+ Recent Anomaly Log Entries (last 1 of 1):
+   * 2026-12-13T18:24:16.709Z | mono_ms=401 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+================================================================================
+
+Supervisor stopped cleanly after 5 cycles (anomalies=1, deadline_overruns=0, log=/tmp/anomalies.log).
+EXIT_CODE=0
+
+=== Test 3: Persisted Anomaly Log (/tmp/anomalies.log) ===
+$ cat /tmp/anomalies.log
+2026-12-13T18:24:16.709Z | mono_ms=401 | seq=3 | sev=CRIT | src=SIM_INJECTED | speed=172.5km/h | coolant=121.4C | batt=10.60V | dtc=P0217(COOLANT_OVERTEMP),P0562(BATTERY_LOW) | reasons=OVERSPEED_CRIT; COOLANT_OVERTEMP_CRIT; BATTERY_UNDERVOLT_CRIT; ACTIVE_DTC_FAULT
+EXIT_CODE=0
+=== QNX 8.0 QEMU RUN COMPLETE ===
+
+--------------------------------------------------------------------------------
+6. Verification Summary & Honesty Note
+--------------------------------------------------------------------------------
+- QNX Neutrino RTOS 8.0.0 x86_64 booted cleanly under QEMU 6.2.0 (`uname -a`:
+  `QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`).
+- The unmodified Dec 12 `supervisor-qnx` binary (22,600 bytes, SHA-256
+  B92F0EB4BD73D2DAF2F4423D05C94C73FC32AF8E14B5D0DD99178DE298D9B824) ran natively
+  inside the QNX 8.0 guest, passing `--self-test` (exit 0), executing 5 periodic
+  supervision cycles at 200 ms with 0 deadline overruns, detecting the cycle #3
+  injected critical fault (`P0217`, `P0562`), and flushing the timestamped
+  anomaly record to `/tmp/anomalies.log` inside the guest.
+- Telemetry remains simulated in-process (`sim_next_sample()` + CLI fault
+  injection); no physical CAN bus or vehicle ECU hardware is attached.
